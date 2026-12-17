@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 실행 결과물 (개인 파일 경로가 담겨 있어요)
+**/리포트/
+**/디스크정리_리포트_*.html
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
