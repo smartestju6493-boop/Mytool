@@ -1,0 +1,385 @@
+:root {
+  --workspace: #1b1d21;
+  --panel: #25282d;
+  --panel-raised: #2d3137;
+  --border: #363a41;
+  --text: #d9dce1;
+  --text-dim: #8d939c;
+  --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.2);
+  --danger: #ef4444;
+  --radius: 5px;
+
+  color-scheme: dark;
+  font-family: 'Segoe UI', 'Malgun Gothic', system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--workspace);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ───────── 전체 배치: 위 바 / 왼쪽 도구 · 가운데 캔버스 · 오른쪽 패널 / 아래 상태 표시줄 ───────── */
+
+.app {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 260px;
+  grid-template-rows: 40px minmax(0, 1fr) 26px;
+  grid-template-areas:
+    'top top top'
+    'tools canvas panel'
+    'status status status';
+}
+
+/* ───────── 버튼 ───────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--panel-raised);
+  border-color: var(--border);
+}
+
+.btn:disabled {
+  color: var(--text-dim);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn.primary {
+  height: 32px;
+  padding: 0 16px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn.primary:hover {
+  background: #2f6fd8;
+  border-color: transparent;
+}
+
+.btn:focus-visible,
+.tool:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ───────── 위 바 ───────── */
+
+.topbar {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 6px;
+  background: var(--border);
+}
+
+.zoom-readout {
+  min-width: 52px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* ───────── 왼쪽 도구 모음 ───────── */
+
+.toolbar {
+  grid-area: tools;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 0;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.tool:hover:not(:disabled) {
+  background: var(--panel-raised);
+}
+
+.tool.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.tool.temporary {
+  border-color: var(--accent);
+  border-style: dashed;
+}
+
+.tool:disabled {
+  color: var(--text-dim);
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ───────── 가운데 캔버스 ───────── */
+
+.canvas-area {
+  grid-area: canvas;
+  position: relative;
+  overflow: hidden;
+  background: var(--workspace);
+}
+
+.view-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.empty-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.empty-state .btn {
+  pointer-events: auto;
+}
+
+.empty-state .dim {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+/* ───────── 오른쪽 레이어 패널 ───────── */
+
+.panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.panel-empty {
+  margin: 16px 12px;
+  color: var(--text-dim);
+}
+
+.layer-list {
+  flex: 1;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.layer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 10px 0 6px;
+  border-left: 2px solid transparent;
+}
+
+.layer-row.active {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+}
+
+.layer-eye {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  color: var(--text-dim);
+}
+
+.layer-thumb {
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--workspace);
+}
+
+.layer-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layer-opacity {
+  color: var(--text-dim);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 4px 6px;
+  border-top: 1px solid var(--border);
+}
+
+/* ───────── 아래 상태 표시줄 ───────── */
+
+.statusbar {
+  grid-area: status;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 10px;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.status-item {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  min-width: 110px;
+  font-family: Consolas, 'Cascadia Mono', ui-monospace, monospace;
+  white-space: pre;
+}
+
+.filename {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grow {
+  flex: 1;
+}
+
+.hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ───────── 끌어다 놓기, 알림 ───────── */
+
+.drop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: rgba(27, 29, 33, 0.75);
+  pointer-events: none;
+}
+
+.drop-overlay > div {
+  padding: 28px 40px;
+  border: 2px dashed var(--accent);
+  border-radius: 12px;
+  background: var(--panel);
+  font-size: 15px;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 44px;
+  z-index: 20;
+  max-width: min(560px, 80vw);
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-raised);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+
+.toast.error {
+  border-color: var(--danger);
+  cursor: pointer;
+}
