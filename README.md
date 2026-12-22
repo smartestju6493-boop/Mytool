@@ -6,8 +6,8 @@
 
 | 프로그램 | 하는 일 | 환경 | 실행 |
 |---|---|---|---|
-| [디스크 정리 도우미](disk-cleanup-helper/) | PC 전체에서 크고 오래 안 쓴 폴더·파일을 찾아 브라우저에서 보여줘요 | Windows, Python 3.8+ | `start.bat` 더블클릭 |
 | [비슷한 음악 찾기](music-finder/) | 들려준 음악과 소리의 느낌이 비슷한 곡을 찾아 유튜브로 이어 들려줘요 | Windows, Python 3.8+, Chrome이나 Edge | `start.bat` 더블클릭 |
+| [디스크 정리 도우미](disk-cleanup-helper/) | PC 전체에서 크고 오래 안 쓴 폴더·파일을 찾아 브라우저에서 보여줘요 | Windows, Python 3.8+ | `start.bat` 더블클릭 |
 
 ## 내려받기
 
