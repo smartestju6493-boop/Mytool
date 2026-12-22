@@ -1,0 +1,7 @@
+# 내 취향과 유튜브 API 키가 들어 있어요. 절대 올리지 않아요
+/data/
+
+# 크고, 처음 켤 때 자동으로 내려받아요
+models/*.onnx
+web/vendor/ort/*.wasm
+*.part

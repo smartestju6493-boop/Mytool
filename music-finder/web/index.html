@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="app-token" content="__APP_TOKEN__">
+  <title>비슷한 음악 찾기</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/vendor/fonts/IBMPlexSansKR-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1 class="brand">비슷한 음악 찾기</h1>
+    <nav class="tools" id="tools" aria-label="내 음악과 설정"></nav>
+  </header>
+  <main id="main" class="main"><p class="booting" id="booting">음악 모델을 준비하고 있어요…</p></main>
+  <footer class="deck" id="deck" hidden></footer>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
