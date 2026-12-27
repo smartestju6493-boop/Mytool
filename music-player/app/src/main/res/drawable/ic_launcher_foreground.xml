@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- 노란 원 -->
+    <path android:fillColor="#F2B22E"
+        android:pathData="M54,22a32,32 0,1 1,0 64a32,32 0,1 1,0 -64z" />
+    <!-- 음표 -->
+    <path android:fillColor="#262A4D"
+        android:pathData="M48,31 L70,27 L70,56 A7,6 0,1 1,66 50.6 L66,37 L52,39.6 L52,60 A7,6 0,1 1,48 54.6 Z" />
+    <!-- 가사 줄 -->
+    <path android:fillColor="#262A4D" android:pathData="M41,71h15v3.2h-15z" />
+    <path android:fillColor="#262A4D" android:pathData="M41,77.5h22v3.2h-22z" />
+</vector>
