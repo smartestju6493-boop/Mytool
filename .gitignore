@@ -7,6 +7,8 @@ venv/
 # 실행 결과물 (개인 파일 경로가 담겨 있어요)
 **/리포트/
 **/디스크정리_리포트_*.html
+music-name-organizer/기록.tsv
+music-name-organizer/폴더.txt
 
 # OS
 Thumbs.db

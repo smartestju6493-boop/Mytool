@@ -7,6 +7,7 @@
 | 프로그램 | 하는 일 | 환경 | 실행 |
 |---|---|---|---|
 | [비슷한 음악 찾기](music-finder/) | 들려준 음악과 소리의 느낌이 비슷한 곡을 찾아 유튜브로 이어 들려줘요 | Windows, Python 3.8+, Chrome이나 Edge | `start.bat` 더블클릭 |
+| [음악 이름 정리](music-name-organizer/) | 유튜브 제목 그대로인 음악 파일 이름을 `제목 - 가수`로 바꾸고 한 폴더로 모아요. USB로 연결한 휴대폰도 돼요 | Windows | `start.bat` 더블클릭 |
 | [디스크 정리 도우미](disk-cleanup-helper/) | PC 전체에서 크고 오래 안 쓴 폴더·파일을 찾아 브라우저에서 보여줘요 | Windows, Python 3.8+ | `start.bat` 더블클릭 |
 | [음악](music-player/) | 폰에 있는 음악을 재생하면서 지금 부르는 가사 줄을 켜 줘요 | 안드로이드 8.0+ | `music-player.apk`를 폰에 설치 |
 | [이미지 편집기](image-editor/) | 브라우저에서 쓰는 포토샵 비슷한 이미지 편집기예요 (만드는 중) | Windows, Node.js 20.19+ | `start.bat` 더블클릭 |

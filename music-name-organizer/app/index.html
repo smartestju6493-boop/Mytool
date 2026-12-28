@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>음악 이름 정리</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f5;--panel:#fff;--ink:#1b211d;--sub:#5d6760;--line:#dde2dd;--accent:#1f6f4a;--accent-ink:#fff;--soft:#e8f1ec;--warn:#8a5300;--warn-bg:#fdf1dc;--bad:#a62b21;--bad-bg:#fbe9e7}
+@media (prefers-color-scheme:dark){:root{--bg:#141715;--panel:#1c211e;--ink:#e8ede9;--sub:#9da8a1;--line:#313935;--accent:#6cc699;--accent-ink:#0d1f16;--soft:#20302a;--warn:#f0c274;--warn-bg:#372a12;--bad:#ff9d92;--bad-bg:#3d1f1c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 130px}
+header{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:24px;margin:0;letter-spacing:-.02em}
+.where{margin:4px 0 0;color:var(--sub);font-size:14px}
+button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+button.link{border:0;background:none;padding:4px 6px;min-height:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+[role=tablist]{display:flex;gap:4px;margin:24px 0 14px;border-bottom:1px solid var(--line)}
+[role=tab]{border:0;background:none;border-radius:0;padding:10px 14px;color:var(--sub);border-bottom:3px solid transparent;margin-bottom:-1px}
+[role=tab][aria-selected=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
+#find{width:100%;margin-bottom:12px}
+textarea{resize:vertical}
+input[type=text],input[type=search],textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+input.miss{border-color:var(--warn);background:var(--warn-bg)}
+.row{display:grid;grid-template-columns:28px minmax(0,3fr) minmax(0,2fr) 116px;gap:6px 10px;align-items:center;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-top-width:0}
+.row:first-child{border-top-width:1px;border-radius:10px 10px 0 0}.row:last-child{border-radius:0 0 10px 10px}.row:only-child{border-radius:10px}
+.row input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);margin:0}
+.old{grid-column:2/-1;color:var(--sub);font-size:13.5px;overflow-wrap:anywhere}
+.tag{justify-self:end;font-size:13px;padding:3px 9px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}.tag.bad{background:var(--bad-bg);color:var(--bad)}
+.more{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px}
+.more:empty{display:none}
+.pick{padding:4px 10px;min-height:32px;font-size:14px}
+.note{padding:36px 20px;text-align:center;color:var(--sub);background:var(--panel);border:1px solid var(--line);border-radius:10px;white-space:pre-line}
+.note.err{color:var(--bad)}
+.bar{position:fixed;inset:auto 0 0 0;background:var(--panel);border-top:1px solid var(--line);padding:12px 20px}
+.bar>div{max-width:1040px;margin:0 auto;display:flex;gap:14px;align-items:center;justify-content:space-between}
+#status{min-width:0;overflow-wrap:anywhere}
+progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin-top:6px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);max-width:440px;padding:22px}
+#set{max-width:620px;width:calc(100% - 32px)}h2{font-size:19px;margin:0 0 6px}label{display:block;font-weight:700;margin:14px 0 5px}dialog p.hint{color:var(--sub);font-size:14px;margin:0}dialog #setErr{color:var(--bad);margin:10px 0 14px;min-height:1.5em}
+dialog::backdrop{background:rgba(0,0,0,.45)}dialog p{margin:0 0 18px;white-space:pre-line}dialog .tools{justify-content:flex-end}
+@media (max-width:640px){.row{grid-template-columns:28px minmax(0,1fr)}.row>*{grid-column:2}.row>input[type=checkbox]{grid-column:1;grid-row:1}.tag{justify-self:start}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>음악 이름 정리</h1><p class="where" id="where">휴대폰을 읽는 중입니다…</p></div>
+    <div class="tools"><button id="undo" hidden></button><button id="folders">폴더 바꾸기</button><button id="reload">다시 읽기</button></div>
+  </header>
+  <div role="tablist" aria-label="곡 목록">
+    <button role="tab" id="tabNew" aria-selected="true" aria-controls="list">새 곡</button>
+    <button role="tab" id="tabAll" aria-selected="false" aria-controls="list">정리된 곡</button>
+  </div>
+  <input type="search" id="find" placeholder="제목이나 가수로 찾기" aria-label="제목이나 가수로 찾기" hidden>
+  <div id="list" role="tabpanel"><div class="note">휴대폰을 읽는 중입니다…
+파일이 많으면 1분쯤 걸릴 수 있어요.</div></div>
+</main>
+<div class="bar"><div><div id="status" role="status" style="flex:1"></div><button class="main" id="go" disabled>정리하기</button></div></div>
+<dialog id="ask"><p id="askText"></p><div class="tools"><button id="askNo">취소</button><button class="main" id="askYes">확인</button></div></dialog>
+<dialog id="set" aria-labelledby="setTitle"><form method="dialog">
+  <h2 id="setTitle">폴더 정하기</h2>
+  <p class="hint">파일 탐색기에서 폴더를 열고, 주소창을 눌러 나온 주소를 복사해 붙여 넣으세요. USB로 연결한 휴대폰 폴더도 돼요.</p>
+  <label for="setDest">음악을 모으는 곳</label>
+  <input type="text" id="setDest" placeholder="내 PC\휴대폰 이름\내부 공유 저장용량\Music">
+  <label for="setFind">새 음악을 찾는 곳 (한 줄에 하나씩)</label>
+  <textarea id="setFind" rows="3" placeholder="내 PC\휴대폰 이름\내부 공유 저장용량\Download"></textarea>
+  <p id="setErr" role="alert"></p>
+  <div class="tools"><button type="button" id="setNo">취소</button><button type="submit" class="main" id="setYes">저장</button></div>
+</form></dialog>
+<script src="/names.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), token = new URLSearchParams(location.search).get('t');
+let S = { songs: [], log: [], dest: '' }, tab = 'new', busy = false, mem;
+
+async function api(name, body) {
+  let r;
+  try { r = await fetch('/api/' + name, { method: 'POST', headers: { 'X-Token': token }, body: JSON.stringify(body || {}) }); }
+  catch { throw new Error('프로그램이 꺼져 있어요. start.bat을 다시 실행해 주세요.'); }
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || '알 수 없는 문제가 생겼어요.');
+  return j;
+}
+const say = t => { $('status').textContent = t; };
+const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const last = p => p.split('\\').pop();
+function ask(text, yes) {
+  $('askText').textContent = text; $('askYes').textContent = yes; $('ask').showModal();
+  return new Promise(ok => { $('askYes').onclick = () => { $('ask').close(); ok(true); }; $('askNo').onclick = () => $('ask').close(); $('ask').onclose = () => ok(false); });
+}
+
+// ---- 기록 읽기 ----
+function liveLog() {
+  const undone = new Set(S.log.filter(r => r.kind === '되돌림').map(r => r.run));
+  return S.log.filter(r => r.kind !== '되돌림' && !undone.has(r.run));
+}
+function history() {
+  // 여러 번 바꾼 이름은 처음 이름 -> 마지막 이름으로 잇습니다.
+  const from = new Map();
+  for (const r of liveLog()) if (r.kind === '이름') { const first = from.get(r.name) || r.name; from.delete(r.name); from.set(r.to, first); }
+  return from;
+}
+
+async function load() {
+  setBusy(true); say('');
+  $('list').replaceChildren(el('div', { className: 'note', textContent: '휴대폰을 읽는 중입니다…\n파일이 많으면 1분쯤 걸릴 수 있어요.' }));
+  try {
+    const d = await api('scan');
+    if (d.setup) {
+      setBusy(false); $('where').textContent = '';
+      $('list').replaceChildren(el('div', { className: 'note', textContent: '음악을 모을 폴더와 찾을 폴더를 먼저 정해 주세요.' }));
+      $('go').disabled = true; openSet(); return;
+    }
+    S = { dest: d.dest, folders: d.folders, log: d.log || [], songs: d.songs || [] };
+    prepare();
+    $('where').textContent = `모으는 곳: ${last(S.dest)}  ·  찾는 곳: ${S.folders.map(last).join(', ')}`;
+    setBusy(false); draw();
+  } catch (e) {
+    setBusy(false); $('where').textContent = '';
+    $('list').replaceChildren(el('div', { className: 'note err', textContent: e.message }));
+    $('go').disabled = true;
+  }
+}
+function prepare() {
+  const from = history();
+  mem = Names.learn([...from].map(([to, f]) => ({ from: f, to })));
+  for (const s of S.songs) {
+    s.ext = Names.splitExt(s.name)[1];
+    s.done = from.has(s.name) && s.folder === S.dest;
+    const g = from.has(s.name) ? { ...Names.splitFinal(s.name), sure: true } : Names.suggest(s.name, mem);
+    s.title = g.title; s.artist = g.artist; s.sure = g.sure; s.picks = null; s.err = ''; s.touched = false;
+    s.dup = / \(중복\)$/.test(Names.splitExt(s.name)[0]);
+    s.on = !s.done && s.sure;
+  }
+  for (const s of S.songs) if (!s.done && clash(s)) s.on = false;
+}
+const base = s => Names.build(s.title, s.artist, s.ext);
+function clash(s) { const k = Names.key(s.title) + '|' + Names.key(s.artist); return s.artist && S.songs.find(o => o !== s && !o.dup && (o.done || (o.on && S.songs.indexOf(o) < S.songs.indexOf(s))) && Names.key(o.title) + '|' + Names.key(o.artist) === k); }
+function target(s) {
+  const b = base(s); if (!b) return '';
+  const mark = s.dup || (!s.done && clash(s));
+  return mark ? Names.build(s.title, s.artist, '') + ' (중복)' + s.ext : b;
+}
+const changed = s => { const t = target(s); return t && (t !== s.name || s.folder !== S.dest); };
+const picked = () => S.songs.filter(s => (s.done ? s.touched : s.on) && changed(s));
+
+// ---- 화면 ----
+function draw() {
+  const fresh = S.songs.filter(s => !s.done), done = S.songs.filter(s => s.done);
+  $('tabNew').textContent = `새 곡 ${fresh.length}`; $('tabAll').textContent = `정리된 곡 ${done.length}`;
+  $('tabNew').setAttribute('aria-selected', tab === 'new'); $('tabAll').setAttribute('aria-selected', tab === 'all');
+  $('find').hidden = tab === 'new';
+  const q = Names.key($('find').value);
+  const rows = tab === 'new' ? fresh : done.filter(s => !q || Names.key(s.title + s.artist).includes(q)).sort((a, b) => a.artist.localeCompare(b.artist, 'ko') || a.title.localeCompare(b.title, 'ko'));
+  $('list').replaceChildren(...(rows.length ? rows.map(row) : [el('div', { className: 'note', textContent: tab === 'new' ? '새 곡이 없어요. 모두 정리돼 있어요.' : '찾는 곡이 없어요.' })]));
+  const u = lastRun(); $('undo').hidden = !u; if (u) $('undo').textContent = `마지막 작업 되돌리기 (${u.rows.length}건)`;
+  foot();
+}
+function row(s) {
+  const box = el('input', { type: 'checkbox', checked: s.done ? s.touched : s.on, ariaLabel: '정리할 곡으로 고르기' });
+  const t = el('input', { type: 'text', value: s.title, ariaLabel: '제목', placeholder: '제목' });
+  const a = el('input', { type: 'text', value: s.artist, ariaLabel: '가수', placeholder: '가수를 적어 주세요' });
+  const tag = el('span', { className: 'tag' }), more = el('div', { className: 'more' });
+  const old = el('div', { className: 'old', textContent: s.name + (s.folder === S.dest ? '' : `  ·  ${last(s.folder)} 폴더`) + (s.sec ? `  ·  ${Math.floor(s.sec / 60)}:${String(s.sec % 60).padStart(2, '0')}` : '') });
+  const r = el('div', { className: 'row' }, box, t, a, tag, old, more);
+  s.show = () => {
+    a.classList.toggle('miss', !s.artist.trim()); t.classList.toggle('miss', !s.title.trim());
+    box.checked = s.done ? s.touched : s.on;
+    const twin = !s.done && clash(s);
+    [tag.textContent, tag.className] = s.err ? ['실패', 'tag bad'] : !base(s) ? ['가수 없음', 'tag warn'] : s.dup || twin ? ['중복', 'tag warn'] : s.done ? [s.touched ? '고침' : '정리됨', 'tag'] : s.sure || s.touched ? ['준비됨', 'tag'] : ['확인 필요', 'tag warn'];
+    more.replaceChildren();
+    if (s.err) more.append(el('span', { textContent: s.err, style: 'color:var(--bad)' }));
+    if (twin) more.append(el('span', { textContent: '같은 곡이 이미 있어요. 고르면 이름 끝에 (중복)을 붙여요.' }));
+    if (!s.done && !s.sure) {
+      if (s.picks) {
+        if (s.picks.length) more.append('인터넷에서 찾은 후보:', ...s.picks.map(p => el('button', { className: 'pick', textContent: `${p.title} - ${p.artist}`, onclick: () => { t.value = s.title = p.title; a.value = s.artist = p.artist; edit(); } })));
+        else more.append(el('span', { textContent: s.pickErr || '길이가 맞는 곡을 찾지 못했어요. 직접 적어 주세요.' }));
+      } else more.append(el('button', { className: 'link', textContent: '인터넷에서 찾기', onclick: async e => { e.target.disabled = true; e.target.textContent = '찾는 중…'; await lookup(s); s.show(); } }));
+    }
+    r.querySelectorAll('input,button').forEach(x => x.disabled = busy);
+  };
+  const edit = () => { s.title = t.value; s.artist = a.value; s.touched = s.done ? target(s) !== s.name : true; s.on = !!base(s); s.err = ''; s.show(); foot(); };
+  t.oninput = a.oninput = edit;
+  box.onchange = () => { if (s.done) s.touched = box.checked && target(s) !== s.name; else s.on = box.checked && !!base(s); s.show(); if (box.checked && !base(s)) a.focus(); foot(); };
+  s.show(); return r;
+}
+function foot() {
+  const n = picked().length;
+  $('go').disabled = busy || !n; $('go').textContent = n ? `${n}곡 정리하기` : '정리하기';
+  if (!busy && !$('status').dataset.keep) say(n ? '이름을 바꾸고 한 폴더로 모아요. 나중에 되돌릴 수 있어요.' : S.songs.some(s => !s.done) ? '제목과 가수를 확인하고 정리할 곡을 고르세요.' : '');
+}
+function setBusy(b) { busy = b; for (const x of document.querySelectorAll('button,input')) if (!x.closest('dialog')) x.disabled = b; }
+
+async function lookup(s) {
+  try {
+    const d = await api('lookup', { title: s.title, artist: s.artist }), seen = new Set(), k = Names.key(s.title);
+    s.picks = (d.results || []).filter(p => !s.sec || Math.abs(p.sec - s.sec) <= 4)
+      .sort((x, y) => (Names.key(y.title).includes(k) - Names.key(x.title).includes(k)) || Math.abs(x.sec - s.sec) - Math.abs(y.sec - s.sec))
+      .map(p => ({ ...p, artist: mem.known.get(Names.key(p.artist)) || mem.alias.get(Names.key(p.artist)) || p.artist }))
+      .filter(p => { const id = Names.key(p.title + p.artist); return !seen.has(id) && seen.add(id); }).slice(0, 3);
+  } catch (e) { s.picks = []; s.pickErr = '인터넷 검색이 안 돼요. 직접 적어 주세요.'; }
+}
+
+// ---- 실행 ----
+function progress(i, n, text) { $('status').replaceChildren(text, el('progress', { max: n, value: i })); }
+$('go').onclick = async () => {
+  const jobs = picked().map(s => ({ s, to: target(s) }));
+  const seen = new Set(), twice = jobs.find(j => { const k = j.to.toLowerCase(); return seen.has(k) || !seen.add(k); });
+  if (twice) { say(`"${twice.to}" 이름이 두 번 들어 있어요. 한 곡의 제목을 바꿔 주세요.`); return; }
+  setBusy(true); $('status').dataset.keep = '1';
+  const run = Math.max(0, ...S.log.map(r => r.run)) + 1; let ok = 0, bad = 0, streak = 0;
+  for (let i = 0; i < jobs.length; i++) {
+    const { s, to } = jobs[i]; progress(i, jobs.length, `${i + 1}/${jobs.length}  ${to}`);
+    try {
+      if (s.name !== to) { await api('rename', { run, folder: s.folder, name: s.name, to }); s.name = to; }
+      if (s.folder !== S.dest) { await api('move', { run, folder: s.folder, name: s.name, to: S.dest }); s.folder = S.dest; }
+      s.done = true; s.on = false; s.touched = false; s.sure = true; s.dup = / \(중복\)$/.test(Names.splitExt(to)[0]); ok++; streak = 0;
+    } catch (e) { s.err = e.message; bad++; if (++streak >= 3) break; }
+  }
+  try { S.log = (await api('log')).log || []; } catch { }
+  const rest = jobs.length - ok - bad;
+  setBusy(false); draw();
+  say(bad ? `${ok}곡을 정리했고 ${bad}곡은 실패했어요.${rest ? ` 계속 실패해서 ${rest}곡을 남기고 멈췄어요.` : ''} 휴대폰 연결을 확인하고 다시 시도해 주세요.` : `${ok}곡을 정리했어요.`);
+  setTimeout(() => { delete $('status').dataset.keep; }, 0);
+};
+function lastRun() {
+  const live = liveLog(); if (!live.length) return null;
+  const run = Math.max(...live.map(r => r.run)); return { run, rows: live.filter(r => r.run === run) };
+}
+$('undo').onclick = async () => {
+  const u = lastRun(); if (!u) return;
+  if (!await ask(`${u.rows[0].time.slice(0, 16)}에 한 작업을 되돌릴까요?\n이름과 위치 ${u.rows.length}건이 그 전으로 돌아가요.`, '되돌리기')) return;
+  setBusy(true); $('status').dataset.keep = '1'; let i = 0, fail = '';
+  for (const r of [...u.rows].reverse()) {
+    progress(i++, u.rows.length, `되돌리는 중 ${i}/${u.rows.length}  ${r.name}`);
+    try { await (r.kind === '이름' ? api('rename', { undo: true, folder: r.folder, name: r.to, to: r.name }) : api('move', { undo: true, folder: r.to, name: r.name, to: r.folder })); }
+    catch (e) { fail = `"${r.name}"에서 멈췄어요. ${e.message}`; break; }
+  }
+  if (!fail) await api('undone', { run: u.run });
+  await load(); say(fail || '되돌렸어요.'); delete $('status').dataset.keep;
+};
+function openSet() {
+  $('setDest').value = S.dest || ''; $('setFind').value = (S.folders || []).slice(1).join('\n'); $('setErr').textContent = ''; $('set').showModal();
+}
+$('folders').onclick = openSet; $('setNo').onclick = () => $('set').close();
+$('set').querySelector('form').onsubmit = async e => {
+  e.preventDefault(); $('setYes').disabled = true; $('setErr').textContent = '폴더를 확인하는 중…';
+  if (!$('setDest').value.trim()) $('setErr').textContent = '음악을 모으는 곳을 적어 주세요.';
+  else try { await api('folders', { paths: [$('setDest').value, ...$('setFind').value.split('\n')] }); $('set').close(); load(); }
+  catch (x) { $('setErr').textContent = x.message; }
+  $('setYes').disabled = false;
+};
+$('tabNew').onclick = () => { tab = 'new'; draw(); }; $('tabAll').onclick = () => { tab = 'all'; draw(); };
+$('find').oninput = draw; $('reload').onclick = load;
+addEventListener('beforeunload', e => { if (busy && $('status').dataset.keep) e.preventDefault(); });
+load();
+</script>
+</body>
+</html>
